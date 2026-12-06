@@ -90,6 +90,7 @@ textarea:focus{border-color:var(--blue);outline:none}
 .fb li{margin:6px 0}
 .fb .you{text-decoration:line-through;text-decoration-color:var(--red);color:var(--mut)}
 .fb .box{background:var(--card);border-radius:10px;padding:8px 12px;margin:8px 0}
+.mean{background:var(--card);border-radius:12px;padding:10px 14px;margin:12px 0}.mean p{margin:8px 0}.mean .mt{display:block;font-size:15px}.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--blue);background:var(--blue2);border-radius:6px;padding:1px 7px;margin-right:4px}
 .fb small{color:var(--mut);display:block;margin-top:8px}
 .bottom[hidden]{display:none}.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
 .main{width:100%;max-width:608px;min-height:54px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 light-dark(#16318f,#4e64b8)}
@@ -266,6 +267,34 @@ const PP={'praes.ind':'werden im Präsens (wird/werden) + Partizip II','praet.in
 const plan=k=>{const[t,m,g]=sp(k);return(g==='pas'?PP:PL)[t+'.'+m]};
 const USE={praes:'Gegenwart, Gewohnheiten oder Zukunft mit Zeitangabe.',praet:'Vergangenheit, vor allem in geschriebenen Texten und Erzählungen.',perf:'Vergangenheit, vor allem im Gespräch; das Ergebnis zählt.',plusq:'Vorvergangenheit: geschah vor einem anderen Ereignis in der Vergangenheit.',fut1:'Zukunft oder Vermutung über die Gegenwart.',fut2:'In der Zukunft abgeschlossen oder Vermutung über Vergangenes („Er wird es vergessen haben.“).'};
 const MUSE={ind:'Wirklichkeitsform: etwas wird als Tatsache dargestellt.',k1:'Vor allem indirekte Rede: man gibt wieder, was jemand gesagt hat, ohne es selbst zu behaupten.',k2:'Irreales, Wünsche, Höflichkeit („Ich hätte gern …“) und Ersatzform, wenn der Konjunktiv I wie der Indikativ aussieht.'};
+const MEAN_T={
+ praes:['Gegenwart','Was <b>jetzt gerade</b> passiert („Ich lese gerade.“), was <b>immer oder regelmäßig</b> gilt („Ich jogge jeden Morgen.“), eine Handlung, die <b>in der Vergangenheit begonnen hat und bis heute andauert</b> („Ich wohne seit drei Jahren hier.“), und mit Zeitangabe auch <b>Zukünftiges</b> („Morgen fahre ich nach Berlin.“).'],
+ praet:['Vergangenheit','Eine <b>abgeschlossene Handlung in der Vergangenheit</b>, ohne Bezug zur Gegenwart. Typische <b>Erzählzeit</b> in Romanen, Märchen, Berichten. Im Gespräch vor allem bei sein, haben und Modalverben („Ich war müde.“).'],
+ perf:['Vergangenheit mit Gegenwartsbezug','Eine <b>abgeschlossene Handlung in der Vergangenheit, deren Ergebnis jetzt noch wichtig ist</b> („Ich habe den Schlüssel verloren“ – deshalb komme ich nicht rein). Häufigste Vergangenheitsform im <b>Gespräch</b>. Mit Zeitangabe auch: bis zu einem Zeitpunkt in der Zukunft abgeschlossen („Bis morgen habe ich es geschafft.“).'],
+ plusq:['Vorvergangenheit','Eine Handlung, die <b>vor einer anderen vergangenen Handlung schon abgeschlossen war</b> („Als wir ankamen, war der Zug schon abgefahren.“). Steht oft mit „nachdem“ oder „als“, zusammen mit dem Präteritum.'],
+ fut1:['Zukunft','Eine Handlung, die <b>in der Zukunft stattfindet</b> („Ich werde dich anrufen.“), eine <b>Absicht oder ein Versprechen</b>, oder eine <b>Vermutung über die Gegenwart</b> („Er wird wohl krank sein.“).'],
+ fut2:['vollendete Zukunft','Eine Handlung, die <b>in der Zukunft beginnt bzw. stattfindet und zu einem bestimmten Zeitpunkt bereits abgeschlossen sein wird</b> („Bis Freitag werde ich das Buch gelesen haben.“), oder eine <b>Vermutung über etwas Vergangenes</b> („Er wird den Bus verpasst haben.“).']};
+const MEAN_M={
+ ind:'<b>Wirklichkeitsform:</b> Etwas wird als <b>Tatsache</b> dargestellt – der Sprecher behauptet, dass es so ist.',
+ k1:'<b>Möglichkeitsform der indirekten Rede:</b> Man gibt <b>neutral wieder, was jemand anderes gesagt hat</b>, ohne selbst zu behaupten, dass es stimmt (typisch in Nachrichten und Berichten). Selten auch Wunsch oder Anweisung („Es lebe die Freiheit!“, „Man nehme 200 g Mehl.“).',
+ k2:'<b>Möglichkeitsform des Unwirklichen:</b> Etwas ist <b>nicht wirklich so, sondern nur vorgestellt</b> („Wenn ich Zeit hätte …“), <b>Wünsche</b> („Wäre ich doch …!“), <b>höfliche Bitten</b> („Könnten Sie …?“), Ratschläge – und Ersatzform für den Konjunktiv I in der indirekten Rede.'};
+const MEAN_TM={
+ 'praes.k1':'Indirekte Rede, <b>gleichzeitig</b>: Das Wiedergegebene geschieht zur selben Zeit, zu der es gesagt wurde („Sie sagt, er arbeite.“).',
+ 'perf.k1':'Indirekte Rede, <b>vorzeitig</b>: Das Wiedergegebene lag schon vor der Äußerung in der Vergangenheit („Sie sagt, er habe gearbeitet.“).',
+ 'fut1.k1':'Indirekte Rede, <b>nachzeitig</b>: Das Wiedergegebene liegt nach der Äußerung in der Zukunft („Sie sagt, er werde arbeiten.“).',
+ 'fut2.k1':'Indirekte Rede: Das Wiedergegebene <b>wird in der Zukunft abgeschlossen sein</b> – oder es ist eine wiedergegebene Vermutung über Vergangenes.',
+ 'praet.k2':'<b>Unwirklich in der Gegenwart oder Zukunft:</b> Es ist (jetzt) nicht so, man stellt es sich nur vor („Er käme gern, aber er ist krank.“).',
+ 'plusq.k2':'<b>Unwirklich in der Vergangenheit:</b> Es ist <b>nicht passiert</b> – man stellt sich vor, wie es gewesen wäre. Oft Ausdruck von <b>Bedauern</b> („Hätte ich das nur gewusst!“).',
+ 'fut1.k2':'<b>würde-Form:</b> unwirklich oder vorgestellt in <b>Gegenwart oder Zukunft</b> – gleiche Bedeutung wie der Konjunktiv II Präteritum. Im Alltag die häufigste Konjunktivform („Ich würde gern kommen.“).',
+ 'fut2.k2':'<b>Unwirklich in der Vergangenheit</b> (seltene Ersatzform für hätte/wäre + Partizip II): eine Handlung, die abgeschlossen gewesen wäre, es aber nicht ist.'};
+const MEAN_G={
+ akt:'<b>Aktiv:</b> Der <b>Handelnde steht im Mittelpunkt</b> und ist das Subjekt – Frage: Wer tut etwas?',
+ pas:'<b>Vorgangspassiv:</b> Der <b>Vorgang selbst steht im Mittelpunkt</b> – Frage: Was geschieht? Der Handelnde ist unwichtig, unbekannt oder selbstverständlich und kann mit „von + Dativ“ genannt werden. Typisch in Anleitungen, Berichten und Fachtexten.'};
+function meaning(k){const[t,m,g]=sp(k),tm=t+'.'+m;
+ return`<div class="mean"><b class="mt">Was drückt diese Form aus?</b>
+  <p><span class="tag">${TL[t]}</span> <i>Zeitstufe: ${MEAN_T[t][0]}</i><br>${MEAN_T[t][1]}</p>
+  <p><span class="tag">${ML[m]}</span> ${MEAN_M[m]}${MEAN_TM[tm]?'<br><b>Hier zusammen mit '+TL[t]+':</b> '+MEAN_TM[tm]:''}</p>
+  <p><span class="tag">${GL[g]}</span> ${MEAN_G[g]}</p></div>`}
 const LEADS=['Anna sagt, ','Der Lehrer meint, ','Sie behauptet, ','Man erzählt, '];
 
 /* ---------- Module ---------- */
@@ -391,11 +420,11 @@ function record(it,ok){
 
 function clues(it,fr){
  const v=V[fr.v],[t,m,g]=sp(it.k),b=build(fr,it.k),parts=q(b.fin)+(b.tail?' + '+q(b.tail):''),o=[];
- o.push(`<b>Zeit – ${TL[t]}:</b> Verbteile ${parts}. Bauplan: ${plan(it.k)}. ${USE[t]}`);
+ o.push(`<b>Zeit – ${TL[t]}:</b> Verbteile ${parts}. Bauplan: ${plan(it.k)}.`);
  if(m==='ind'){const alt=VALID.k1.includes(t)?build(fr,t+'.k1.'+g).fin:build(fr,t+'.k2.'+g).fin;
-  o.push(`<b>Modus – Indikativ:</b> ${q(b.fin)} ist die normale Form. ${alt!==b.fin?`Im Konjunktiv hieße es z. B. ${q(alt)}.`:''} ${MUSE.ind}`)}
+  o.push(`<b>Modus – Indikativ:</b> ${q(b.fin)} ist die normale Form. ${alt!==b.fin?`Im Konjunktiv hieße es z. B. ${q(alt)}.`:''}`)}
  else{const ind=build(fr,t+'.ind.'+g).fin;
-  o.push(`<b>Modus – ${ML[m]}:</b> ${q(b.fin)} statt Indikativ ${q(ind)}. ${MUSE[m]}${SCHOOL[t+'.'+m]?` In der Schulgrammatik oft: <i>${SCHOOL[t+'.'+m]}</i>.`:''}`)}
+  o.push(`<b>Modus – ${ML[m]}:</b> ${q(b.fin)} statt Indikativ ${q(ind)}.${SCHOOL[t+'.'+m]?` In der Schulgrammatik oft: <i>${SCHOOL[t+'.'+m]}</i>.`:''}`)}
  if(g==='pas')o.push(`<b>Genus verbi – Passiv:</b> ${t==='perf'||t==='plusq'?'„worden“ (nicht „geworden“) + Partizip II':'Form von „werden“ + Partizip II'}. Das Subjekt ${q(fr.P)} tut nichts – mit ihm geschieht etwas. Aktiv wäre: <i>${esc(txt(fr,t+'.'+m+'.akt'))}</i>`);
  else o.push(fr.P?`<b>Genus verbi – Aktiv:</b> Das Subjekt ${q(fr.s)} handelt selbst. Im Passiv hieße es: <i>${esc(txt(fr,t+'.'+m+'.pas'))}</i>`:`<b>Genus verbi – Aktiv:</b> ${q(v.pre+v.i)} hat hier kein Akkusativobjekt, deshalb gibt es kein persönliches Passiv.`);
  if(t==='fut1'&&m==='k2'&&g==='akt')o.push('Die würde-Form ersetzt sehr oft den Konjunktiv II Präteritum – vor allem bei schwachen Verben, deren Konjunktiv II wie der Indikativ Präteritum aussieht (er kochte).');
@@ -419,7 +448,7 @@ function check(skipped){
    else extra.push(`Deine Auswahl (${label(sk)}) sähe so aus: <div class="box">${hl(fr,sk)}</div>`)}
   if(ok&&sk!==it.k&&!same(fr,it.k,it.ask).includes(sk))extra.push('Auch akzeptiert: Die würde-Form wird oft als „Konjunktiv II der Gegenwart“ gezählt. Formal ist sie Konjunktiv II Futur I.');
   else if(accK.length>1&&it.k!=='fut1.k2.akt')extra.push(`<b>Achtung, mehrdeutig:</b> Diese Form sieht in ${accK.map(label).join(' und ')} gleich aus – alles gilt als richtig. Genau deshalb weicht man im Alltag auf eine Ersatzform aus (Konjunktiv II bzw. würde-Form).`);
-  html=`<p class="sol">Lösung: ${label(it.k)}</p>${extra.map(x=>`<p>${x}</p>`).join('')}<p><b>So erkennst du es:</b></p><ul>${clues(it,fr).map(x=>`<li>${x}</li>`).join('')}</ul>${verbInfo(v)}`;
+  html=`<p class="sol">Lösung: ${label(it.k)}</p>${extra.map(x=>`<p>${x}</p>`).join('')}${meaning(it.k)}<p><b>So erkennst du es:</b></p><ul>${clues(it,fr).map(x=>`<li>${x}</li>`).join('')}</ul>${verbInfo(v)}`;
  }else{
   const ta=$('#ans'),raw=ta.value,u=norm(raw),target=txt(fr,it.k),b=build(fr,it.k);ta.readOnly=true;
   const okSet=same(fr,it.k);if(it.k==='praet.k2.akt')okSet.push('fut1.k2.akt');if(it.k==='fut1.k2.akt')okSet.push('praet.k2.akt');
@@ -440,7 +469,7 @@ function check(skipped){
     else notes.push(`Das konjugierte Verb ${q(b.fin)} stimmt, aber am Satzende fehlt ${q(b.tail)}.`)}}
   html=`${!ok&&u&&!skipped?`<p>Deine Antwort: <span class="you">${esc(raw.trim())}</span></p>`:''}${notes.map(x=>`<p>${x}</p>`).join('')}
    <p class="sol">${ok?'':'Richtig wäre:'}</p><div class="box">${hl(fr,it.k)}</div>
-   <p><b>Bauplan ${label(it.k)}:</b> ${plan(it.k)}.</p>
+   <p><b>Bauplan ${label(it.k)}:</b> ${plan(it.k)}.</p>${meaning(it.k)}
    <ul>${clues(it,fr).filter((x,i)=>i>0).map(x=>`<li>${x}</li>`).join('')}</ul>${verbInfo(v)}`;
  }
  record(it,ok);
